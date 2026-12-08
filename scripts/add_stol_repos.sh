@@ -73,7 +73,10 @@ STOL_APT_REPOSITORY=https://s3.amazonaws.com/${STOL_APT_AWS_BUCKET_NAME}
 # Get ubuntu distribution code name. All STOL APT debian packages are pushed to S3 bucket based on distribution codename.
 . /etc/lsb-release
 
-install -m 644 "$(dirname "${BASH_SOURCE[0]}")/stol-apt-repository.gpg" /usr/share/keyrings/stol-apt-repository.gpg
+# Download the STOL APT public key from the shared actions repository.
+curl -fsSL https://raw.githubusercontent.com/usdot-fhwa-stol/actions/main/add-stol-apt-repository/stol-apt-repository.gpg \
+    -o /usr/share/keyrings/stol-apt-repository.gpg
+chmod a+r /usr/share/keyrings/stol-apt-repository.gpg
 
 LIST_FILE=/etc/apt/sources.list.d/carma.list
 PREFERENCE_FILE=/etc/apt/preferences.d/carma.pref

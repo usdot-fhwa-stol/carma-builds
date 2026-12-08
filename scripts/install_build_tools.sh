@@ -4,6 +4,7 @@ apt-get update
 apt-get -y install 
 DEPENDENCIES=(
         wget
+        curl
         ca-certificates
         build-essential
         gdb
