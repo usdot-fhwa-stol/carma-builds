@@ -69,19 +69,24 @@ else
 fi
 
 STOL_APT_AWS_BUCKET_NAME=stol-apt-repository
-STOL_APT_REPOSITORY=http://s3.amazonaws.com/${STOL_APT_AWS_BUCKET_NAME}
+STOL_APT_REPOSITORY=https://s3.amazonaws.com/${STOL_APT_AWS_BUCKET_NAME}
 # Get ubuntu distribution code name. All STOL APT debian packages are pushed to S3 bucket based on distribution codename.
 . /etc/lsb-release
+
+# Download the STOL APT public key from the shared actions repository.
+curl -fsSL https://raw.githubusercontent.com/usdot-fhwa-stol/actions/main/add-stol-apt-repository/stol-apt-repository.gpg \
+    -o /usr/share/keyrings/stol-apt-repository.gpg
+chmod a+r /usr/share/keyrings/stol-apt-repository.gpg
 
 LIST_FILE=/etc/apt/sources.list.d/carma.list
 PREFERENCE_FILE=/etc/apt/preferences.d/carma.pref
 rm -f $LIST_FILE
 rm -f $PREFERENCE_FILE
 if [ $USE_DEVELOP -eq 1 ]; then
-    echo "deb [trusted=yes] ${STOL_APT_REPOSITORY} develop ${DISTRIB_CODENAME}" >> $LIST_FILE
+    echo "deb [signed-by=/usr/share/keyrings/stol-apt-repository.gpg] ${STOL_APT_REPOSITORY} develop ${DISTRIB_CODENAME}" >> $LIST_FILE
 fi
 if [[ -n "$APT_CODENAME" && "$APT_CODENAME" != "develop" ]]; then
-    echo "deb [trusted=yes] ${STOL_APT_REPOSITORY} ${APT_CODENAME} ${DISTRIB_CODENAME}" >> $LIST_FILE
+    echo "deb [signed-by=/usr/share/keyrings/stol-apt-repository.gpg] ${STOL_APT_REPOSITORY} ${APT_CODENAME} ${DISTRIB_CODENAME}" >> $LIST_FILE
     # if using develop as a secondary repo then pin this one
     if [ $USE_DEVELOP -eq 1 ]; then
     # pin this repository
